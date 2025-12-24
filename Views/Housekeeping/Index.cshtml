@@ -1,0 +1,77 @@
+@model IEnumerable<HotelManagementSystem.Models.Room>
+@{
+    ViewData["Title"] = "Housekeeping";
+    var statuses = Enum.GetValues(typeof(HotelManagementSystem.Models.CleaningStatus)).Cast<HotelManagementSystem.Models.CleaningStatus>();
+    var selected = (HotelManagementSystem.Models.CleaningStatus?)ViewBag.SelectedStatus;
+}
+<div class="content-card">
+    <div class="card-header">Housekeeping</div>
+    <div class="card-body">
+        <form method="get" class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label class="form-label">Filter by status</label>
+                <select name="status" class="form-control" onchange="this.form.submit()">
+                    <option value="">All</option>
+                    @foreach (var s in statuses)
+                    {
+                        <option value="@s" selected="@(selected == s ? "selected" : null)">@s</option>
+                    }
+                </select>
+            </div>
+        </form>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Room</th>
+                    <th>Type</th>
+                    <th>Availability</th>
+                    <th>Cleaning Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var room in Model)
+                {
+                    <tr>
+                        <td>@room.RoomNumber</td>
+                        <td>@room.Type</td>
+                        <td>@(room.IsAvailable ? "Available" : "Occupied")</td>
+                        <td>
+                            <span class="badge bg-secondary">@room.CleaningStatus</span>
+                        </td>
+                        <td>
+                            <form asp-action="SetStatus" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@room.Id" />
+                                <input type="hidden" name="status" value="Dirty" />
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Mark Dirty</button>
+                            </form>
+                            <form asp-action="SetStatus" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@room.Id" />
+                                <input type="hidden" name="status" value="InProgress" />
+                                <button class="btn btn-sm btn-outline-warning" type="submit">In Progress</button>
+                            </form>
+                            <form asp-action="SetStatus" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@room.Id" />
+                                <input type="hidden" name="status" value="Clean" />
+                                <button class="btn btn-sm btn-outline-success" type="submit">Clean</button>
+                            </form>
+                            <form asp-action="SetStatus" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@room.Id" />
+                                <input type="hidden" name="status" value="Inspected" />
+                                <button class="btn btn-sm btn-outline-primary" type="submit">Inspected</button>
+                            </form>
+                            <form asp-action="SetStatus" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@room.Id" />
+                                <input type="hidden" name="status" value="OutOfService" />
+                                <button class="btn btn-sm btn-outline-secondary" type="submit">Out of Service</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

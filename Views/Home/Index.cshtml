@@ -1,0 +1,164 @@
+﻿﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="stats-cards">
+    <div class="stat-card rooms">
+        <div class="icon">
+            <i class="fas fa-bed"></i>
+        </div>
+        <div class="number">@ViewBag.CountRooms</div>
+        <div class="label">Total Rooms</div>
+    </div>
+    <div class="stat-card clients">
+        <div class="icon">
+            <i class="fas fa-users"></i>
+        </div>
+        <div class="number">@ViewBag.CountClients</div>
+        <div class="label">Total Clients</div>
+    </div>
+    <div class="stat-card reservations">
+        <div class="icon">
+            <i class="fas fa-calendar-check"></i>
+        </div>
+        <div class="number">@ViewBag.CountReservations</div>
+        <div class="label">Total Reservations</div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="content-card">
+            <h5 class="card-header">
+                <i class="fas fa-bed"></i> Recent Rooms
+            </h5>
+            <div class="card-body">
+                @if (((IEnumerable<HotelManagementSystem.Models.Room>)ViewBag.Rooms).Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Room Number</th>
+                                    <th>Type</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var room in (IEnumerable<HotelManagementSystem.Models.Room>)ViewBag.Rooms)
+                                {
+                                    <tr>
+                                        <td>@room.RoomNumber</td>
+                                        <td>@room.Type</td>
+                                        <td>$@room.PricePerNight</td>
+                                        <td>
+                                            <span class="badge @(room.IsAvailable ? "bg-success" : "bg-danger")">
+                                                @(room.IsAvailable ? "Available" : "Occupied")
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">No rooms added yet.</p>
+                }
+                <a href="/Rooms" class="btn btn-dashboard">
+                    <i class="fas fa-plus"></i> Manage Rooms
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="content-card">
+            <h5 class="card-header">
+                <i class="fas fa-users"></i> Recent Clients
+            </h5>
+            <div class="card-body">
+                @if (((IEnumerable<HotelManagementSystem.Models.Client>)ViewBag.Clients).Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var client in (IEnumerable<HotelManagementSystem.Models.Client>)ViewBag.Clients)
+                                {
+                                    <tr>
+                                        <td>@client.FullName</td>
+                                        <td>@client.Email</td>
+                                        <td>@client.Phone</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">No clients registered yet.</p>
+                }
+                <a href="/Clients" class="btn btn-dashboard">
+                    <i class="fas fa-plus"></i> Manage Clients
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-card mt-4">
+    <h5 class="card-header">
+        <i class="fas fa-calendar-check"></i> Recent Reservations
+    </h5>
+    <div class="card-body">
+        @if (((IEnumerable<HotelManagementSystem.Models.Reservation>)ViewBag.Reservations).Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Room</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var reservation in (IEnumerable<HotelManagementSystem.Models.Reservation>)ViewBag.Reservations)
+                        {
+                            var client = reservation.Client;
+                            var room = reservation.Room;
+                            <tr>
+                                <td>@(client?.FullName ?? "Unknown")</td>
+                                <td>@(room?.RoomNumber ?? "Unknown")</td>
+                                <td>@reservation.CheckInDate.ToShortDateString()</td>
+                                <td>@reservation.CheckOutDate.ToShortDateString()</td>
+                                <td>
+                                    <span class="badge bg-primary">Active</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">No reservations made yet.</p>
+        }
+        <a href="/Reservations" class="btn btn-dashboard">
+            <i class="fas fa-plus"></i> Manage Reservations
+        </a>
+    </div>
+</div>

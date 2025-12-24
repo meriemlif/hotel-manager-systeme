@@ -1,0 +1,103 @@
+@model IEnumerable<HotelManagementSystem.Models.Stay>
+@using HotelManagementSystem.Models
+
+@{
+    ViewData["Title"] = "Stays";
+}
+
+<div class="content-card">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="mb-0">Séjours & réservations</h2>
+            <a class="btn btn-primary" href="/Stays/Create">Planifier / Check-in</a>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        }
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Client</th>
+                    <th>Room</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td>@s.Id</td>
+                        <td>@(s.Client?.FullName ?? "-")</td>
+                        <td>@(s.Room?.RoomNumber ?? s.RoomId.ToString())</td>
+                        <td>@s.CheckInDate.ToString("g")</td>
+                        <td>@(s.CheckOutDate?.ToString("g") ?? "-")</td>
+                        <td>
+                            <span class="badge bg-@StatusColor(s.Status)">@StatusLabel(s.Status)</span>
+                        </td>
+                        <td>
+                            <a class="btn btn-sm btn-secondary" href="/Stays/Details/@s.Id">Details</a>
+                            <a class="btn btn-sm btn-warning" href="/Stays/Edit/@s.Id">Edit</a>
+                            <a class="btn btn-sm btn-danger" href="/Stays/Delete/@s.Id">Delete</a>
+                            <a class="btn btn-sm btn-secondary" href="/Invoices/Stay/@s.Id">Invoice</a>
+                            @if (s.Status == HotelManagementSystem.Models.StayStatus.Upcoming)
+                            {
+                                <form method="post" action="/Stays/Checkout" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@s.Id" />
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Checkout</button>
+                                </form>
+                            }
+                            @if (s.Status == HotelManagementSystem.Models.StayStatus.CheckedIn)
+                            {
+                                <form method="post" action="/Stays/Checkout" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@s.Id" />
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Checkout</button>
+                                </form>
+                            }
+                            else if (s.Status == HotelManagementSystem.Models.StayStatus.CheckedOut)
+                            {
+                                <button class="btn btn-sm btn-outline-secondary" disabled>Clôturé</button>
+                            }
+                            @if (s.Status == HotelManagementSystem.Models.StayStatus.Upcoming)
+                            {
+                                <form method="post" action="/Stays/CheckIn" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@s.Id" />
+                                    <button class="btn btn-sm btn-outline-primary" type="submit">Check-in</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@functions {
+    string StatusColor(StayStatus status) => status switch
+    {
+        StayStatus.Upcoming => "warning",
+        StayStatus.CheckedIn => "info",
+        StayStatus.CheckedOut => "success",
+        StayStatus.NoShow => "secondary",
+        _ => "secondary"
+    };
+
+    string StatusLabel(StayStatus status) => status switch
+    {
+        StayStatus.Upcoming => "Planifié",
+        StayStatus.CheckedIn => "En cours",
+        StayStatus.CheckedOut => "Clôturé",
+        StayStatus.NoShow => "No-show",
+        _ => status.ToString()
+    };
+}

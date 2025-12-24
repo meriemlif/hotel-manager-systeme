@@ -1,0 +1,220 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Hotel Management System</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/HotelManagementSystem.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+/* =========================
+   RESET & BASE
+========================= */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+}
+
+html, body {
+  height: 100%;
+  background-color: #f4f6f9;
+}
+
+/* =========================
+   LAYOUT GLOBAL
+========================= */
+.layout {
+  display: flex;
+  height: 100vh;
+}
+
+/* =========================
+   SIDEBAR VERTICALE
+========================= */
+.sidebar {
+  width: 260px;
+  background-color: #1e293b;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+}
+
+.sidebar .logo {
+  font-size: 22px;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 30px;
+  color: #38bdf8;
+}
+
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sidebar nav a {
+  text-decoration: none;
+  color: #cbd5e1;
+  padding: 12px 15px;
+  border-radius: 8px;
+  transition: background 0.3s, color 0.3s;
+}
+
+.sidebar nav a:hover {
+  background-color: #334155;
+  color: #ffffff;
+}
+
+/* =========================
+   CONTENU PRINCIPAL
+========================= */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* =========================
+   TOPBAR
+========================= */
+.topbar {
+  background-color: #ffffff;
+  padding: 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.topbar h1 {
+  font-size: 24px;
+  color: #1e293b;
+}
+
+/* =========================
+   ZONE DE CONTENU
+========================= */
+.content {
+  padding: 25px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* =========================
+   CARTES (cards)
+========================= */
+.card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* =========================
+   BOUTONS
+========================= */
+.btn {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background-color: #38bdf8;
+  color: #ffffff;
+  transition: background 0.3s;
+}
+
+.btn:hover {
+  background-color: #0ea5e9;
+}
+
+/* =========================
+   FORMULAIRES
+========================= */
+input, select, textarea {
+  width: 100%;
+  padding: 10px;
+  margin-top: 6px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3);
+}
+
+/* =========================
+   RESPONSIVE (MOBILE)
+========================= */
+@@media (max-width: 768px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .sidebar nav {
+    flex-direction: row;
+  }
+
+  .main-content {
+    width: 100%;
+  }
+}
+    </style>
+</head>
+<body>
+@if (User.Identity?.IsAuthenticated ?? false)
+{
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="logo">
+                <h3><i class="fas fa-hotel"></i> HMS</h3>
+            </div>
+            <nav>
+                <a href="/" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="/Rooms" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Rooms" ? "active" : "")"><i class="fas fa-bed"></i> Rooms</a>
+                <a href="/Clients" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Clients" ? "active" : "")"><i class="fas fa-users"></i> Clients</a>
+                <a href="/Stays" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Stays" ? "active" : "")"><i class="fas fa-door-open"></i> Stays & Reservations</a>
+                <a class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Housekeeping" ? "active" : "")" href="/Housekeeping"><i class="fas fa-broom"></i> Housekeeping</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a href="/Staff" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Staff" ? "active" : "")"><i class="fas fa-user-tie"></i> Staff Management</a>
+                }
+                <a href="/Account/LogoutGet"><i class="fas fa-sign-out-alt"></i> Logout (@User.Identity.Name)</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="topbar">
+                <h1><i class="fas fa-tachometer-alt"></i> @ViewData["Title"]</h1>
+            </div>
+
+            <div class="content">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+}
+else
+{
+    <main class="main-content" style="margin:0 auto; max-width:600px; padding:60px 20px;">
+        @RenderBody()
+    </main>
+}
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

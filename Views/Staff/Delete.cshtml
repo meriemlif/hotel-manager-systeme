@@ -1,0 +1,25 @@
+@model HotelManagementSystem.Models.Staff
+
+@{
+    ViewData["Title"] = "Supprimer le membre du personnel";
+}
+
+<h1>Supprimer</h1>
+
+<div class="alert alert-danger">
+    <p>Êtes-vous sûr de vouloir supprimer ce membre du personnel ? Cette action est irréversible.</p>
+</div>
+
+<div>
+    <h4>@Model.FullName</h4>
+    <dl class="row">
+        <dt class="col-sm-3">Rôle</dt>
+        <dd class="col-sm-9">@Model.Role</dd>
+    </dl>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Supprimer</button>
+    <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+</form>

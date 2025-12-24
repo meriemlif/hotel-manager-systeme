@@ -1,0 +1,46 @@
+@model HotelManagementSystem.Models.Stay
+
+@{
+    ViewData["Title"] = "New Check-In";
+}
+
+<div class="content-card card-body" style="max-width:720px; margin: 30px auto;">
+    <h2>New Check-In</h2>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div class="mb-3">
+            <label class="form-label">Client</label>
+            <select name="ClientId" class="form-control" required>
+                <option value="">-- Select client --</option>
+                @foreach (var c in ViewBag.Clients as List<HotelManagementSystem.Models.Client>)
+                {
+                    <option value="@c.Id">@c.FullName</option>
+                }
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Room</label>
+            <select name="RoomId" class="form-control" required>
+                <option value="">-- Select room --</option>
+                @foreach (var r in ViewBag.AvailableRooms as List<HotelManagementSystem.Models.Room>)
+                {
+                    <option value="@r.Id">@r.RoomNumber</option>
+                }
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Check-in date</label>
+            <input type="datetime-local" name="CheckInDate" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Notes</label>
+            <textarea name="Notes" class="form-control"></textarea>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Check in</button>
+    </form>
+</div>

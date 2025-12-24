@@ -1,0 +1,84 @@
+@model IEnumerable<HotelManagementSystem.Models.Staff>
+@using HotelManagementSystem.Models
+@using System.Reflection
+@using System.ComponentModel.DataAnnotations
+
+@{
+    ViewData["Title"] = "Gestion du personnel";
+}
+
+<h1>Gestion du personnel</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Créer</a>
+</p>
+
+<form method="get" class="form-inline mb-3">
+    <div class="row g-2">
+        <div class="col-auto">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Rechercher par nom ou email" />
+        </div>
+        <div class="col-auto">
+            <select name="role" class="form-select">
+                <option value="">Tous les rôles</option>
+                @foreach (var item in Html.GetEnumSelectList<StaffRole>())
+                {
+                    if (ViewBag.SelectedRole != null && ViewBag.SelectedRole.ToString() == item.Value)
+                    {
+                        <option value="@item.Value" selected>@item.Text</option>
+                    }
+                    else
+                    {
+                        <option value="@item.Value">@item.Text</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-secondary">Filtrer</button>
+        </div>
+    </div>
+</form>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nom complet</th>
+            <th>Rôle</th>
+            <th>Email</th>
+            <th>Téléphone</th>
+            <th>Actif</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>@s.FullName</td>
+                <td>@RoleLabel(s.Role)</td>
+                <td>@s.Email</td>
+                <td>@s.Phone</td>
+                <td>@(s.IsActive ? "Oui" : "Non")</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-primary">Modifier</a>
+                    <a asp-action="Details" asp-route-id="@s.Id" class="btn btn-sm btn-info">Détails</a>
+                    <a asp-action="Delete" asp-route-id="@s.Id" class="btn btn-sm btn-danger">Supprimer</a>
+                </td>
+            </tr>
+        }
+
+        @functions {
+            string RoleLabel(StaffRole role)
+            {
+                var member = role.GetType().GetMember(role.ToString()).FirstOrDefault();
+                return member?.GetCustomAttribute<DisplayAttribute>()?.Name ?? role.ToString();
+            }
+        }
+    </tbody>
+</table>

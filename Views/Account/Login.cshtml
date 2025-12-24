@@ -1,0 +1,24 @@
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="content-card card-body" style="max-width:480px; margin: 30px auto;">
+    <h2>Connexion</h2>
+
+    <form asp-action="Login" method="post">
+        @Html.AntiForgeryToken()
+        <div class="mb-3">
+            <label for="username" class="form-label">Nom d'utilisateur</label>
+            <input type="text" name="username" class="form-control" required />
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">Mot de passe</label>
+            <input type="password" name="password" class="form-control" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Se connecter</button>
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="text-danger mt-2">@Html.ValidationSummary()</div>
+        }
+    </form>
+</div>

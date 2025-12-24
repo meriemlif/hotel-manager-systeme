@@ -1,0 +1,42 @@
+@model HotelManagementSystem.Models.Reservation
+
+@{
+    ViewData["Title"] = "Create Reservation";
+}
+
+<h1>Create Reservation</h1>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="form-group">
+        <label asp-for="ClientId"></label>
+        <select asp-for="ClientId" asp-items="@(new SelectList(ViewBag.Clients, "Id", "FullName"))" class="form-control">
+            <option value="">Select Client</option>
+        </select>
+        <span asp-validation-for="ClientId" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="RoomId"></label>
+        <select asp-for="RoomId" asp-items="@(new SelectList(ViewBag.AvailableRooms, "Id", "RoomNumber"))" class="form-control">
+            <option value="">Select Room</option>
+        </select>
+        <span asp-validation-for="RoomId" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="CheckInDate"></label>
+        <input asp-for="CheckInDate" type="date" class="form-control" />
+        <span asp-validation-for="CheckInDate" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="CheckOutDate"></label>
+        <input asp-for="CheckOutDate" type="date" class="form-control" />
+        <span asp-validation-for="CheckOutDate" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Create Reservation</button>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

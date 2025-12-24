@@ -1,0 +1,50 @@
+@model IEnumerable<HotelManagementSystem.Models.Reservation>
+
+@{
+    ViewData["Title"] = "Reservations";
+}
+
+<h1>Reservations</h1>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create New Reservation</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Client</th>
+            <th>Room</th>
+            <th>Check-in Date</th>
+            <th>Check-out Date</th>
+            <th>Nights</th>
+            <th>Total Price</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var reservation in Model)
+        {
+            <tr>
+                <td>@reservation.Client?.FullName</td>
+                <td>@reservation.Room?.RoomNumber</td>
+                <td>@reservation.CheckInDate.ToShortDateString()</td>
+                <td>@reservation.CheckOutDate.ToShortDateString()</td>
+                <td>@reservation.NumberOfNights</td>
+                <td>@reservation.TotalPrice.ToString("C")</td>
+                <td>@reservation.Status</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@reservation.Id" class="btn btn-sm btn-warning">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@reservation.Id" class="btn btn-sm btn-danger">Delete</a>
+                    <a asp-controller="Invoices" asp-action="Reservation" asp-route-id="@reservation.Id" class="btn btn-sm btn-secondary">Invoice</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
